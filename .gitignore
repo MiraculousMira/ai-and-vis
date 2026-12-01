@@ -1,10 +1,10 @@
 data/test/
 data/train/
-team-ai/*.pth
-team-ai/*.csv
+phase1/team-ai/*.pth
+phase1/team-ai/*.csv
 .venv/
-team-human/out
-team-human/*.png
-team-human/*.csv
-team-human/*.pt
-team-human/__pycache__/
+phase1/team-human/out
+phase1/team-human/*.png
+phase1/team-human/*.csv
+phase1/team-human/*.pt
+phase1/team-human/__pycache__/
