@@ -8,8 +8,8 @@ import pandas as pd
 from tqdm import tqdm
 
 # --- Configuration ---
-DATA_TRAIN_DIR = "../data/train"
-DATA_TEST_DIR = "../data/test"
+DATA_TRAIN_DIR = "../../data/train"
+DATA_TEST_DIR = "../../data/test"
 WEIGHTS_PATH = "resnet50_muffin_chihuahua.pth"
 BATCH_SIZE = 32
 EPOCHS = 3
