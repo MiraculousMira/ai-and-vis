@@ -1,0 +1,21 @@
+N=1184  errors=11 (0.93%)  borderline(p in (0.1, 0.9))=50 (4.22%)
+errors inside band: 11/11   max confidence among errors: 0.863
+borderline but CORRECT: 39  -> error counts alone hide these
+  band (0.02,0.98): 173 images, 11 errors
+  band (0.05,0.95): 90 images, 11 errors
+  band (0.1,0.9): 50 images, 11 errors
+
+Borderline rate by true class x source id:
+true_label  src   n  borderline   err  mean_p_true
+ chihuahua    0 139       0.022 0.007        0.987
+ chihuahua    1 168       0.030 0.000        0.985
+ chihuahua    2 116       0.043 0.009        0.984
+ chihuahua    3 110       0.027 0.000        0.989
+ chihuahua    4 107       0.037 0.009        0.984
+    muffin    0  90       0.011 0.011        0.984
+    muffin    1 108       0.019 0.000        0.992
+    muffin    2 122       0.148 0.025        0.950
+    muffin    3 102       0.010 0.000        0.991
+    muffin    4 122       0.066 0.033        0.960
+Fisher exact, chihuahua: borderline in src{2,4} vs others  odds=1.55  p=0.35  table=[[9, 214], [11, 406]]
+Fisher exact, muffin: borderline in src{2,4} vs others  odds=8.83  p=1.6e-06  table=[[26, 218], [4, 296]]
