@@ -72,6 +72,30 @@ The goal of this phase is to analyze how a **ResNet-50** model behaves when clas
 ### 💡 How AI Broadened Analysis & Interaction (AI-Aided Scope)
 * **Broader Analytical Scope:** Using AI assisted heuristic tagging and embedding clustering (Step 2) allowed us to analyze visual features across the entire dataset without manual time intensive annotations.
 
+## 🔎 Findings and Goals
+
+**Goal:** The interactive dashboard (`step3_dashboard.py`) moves beyond global accuracy and lets us inspect how ResNet-50 behaves across regions of its 2D UMAP feature manifold. It links a lasso-selectable scatter plot to an adaptive confusion matrix, regional error statistics, and uncertainty signals (softmax entropy, feature L2 norm).
+
+**Key findings (test set, N = 1184: 640 chihuahua, 544 muffin)**
+
+*Overall performance*
+- **Accuracy:** 99.32% (1176 correct, 8 errors).
+- **Confusion matrix:** 638 chihuahuas and 538 muffins classified correctly. 2 chihuahuas were predicted as muffin and 6 muffins as chihuahua.
+- **Per-class recall:** 99.7% for chihuahua and 98.9% for muffin. Errors lean towards muffins being called chihuahuas, but with 8 errors this could be chance.
+- **Overall confidence:** the model is very sure of itself. The median is 99.87% and the mean is 98.5%.
+
+*Confidence and errors*
+- **Errors are low-confidence:** error confidence ranges from 51.6% to 86.8% (mean 76.0%), versus 98.6% on average for correct predictions.
+- **Confidence works as an error signal on this test set:** no errors occur at confidence ≥ 0.90 (1136 images, 96% of the set). A 0.90 threshold would flag the remaining 48 images for review and catch all 8 errors. With so few errors and the threshold chosen on the test set itself, this is indicative rather than validated.
+
+| Min. confidence | Images kept | Errors remaining | Accuracy |
+|---|---|---|---|
+| none | 1184 | 8 | 99.32% |
+| ≥ 0.80 | 1161 | 3 | 99.74% |
+| ≥ 0.90 | 1136 | 0 | 100% |
+
+- **Calibration is reasonable:** at 0.90 and above, every prediction is correct (1136 of 1136). Between 0.7 and 0.9, accuracy is 75–88%, roughly matching the stated confidence (small bins of 16 and 25 images).
+- **Highest-confidence errors** are muffin-labeled images predicted as chihuahua (see failure patterns above).
 
 ## 🚀 Setup & Execution
 
