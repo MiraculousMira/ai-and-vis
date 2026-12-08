@@ -2,8 +2,8 @@
 
 **Team Name:** semi motivated team  
 **AI Users:** 
+* k12213736, Dominik Karasin
 * k51850345, Gerald Mitterecker
-* 12213736, Thomas Karasin
 
 ---
 
@@ -11,7 +11,7 @@
 Planning and implementing this project with AI (Google Gemini) was very convenient and straightforward. First, a planning phase was conducted, resulting in a roadmap. Afterwards, each step of the roadmap was implemented one after another. Quite a lot of reprompting and refining needed to be done to get good-looking and interesting results. 
 
 ## 2. Key Analytical Decisions & AI Impact
-* **Pivoting from Slow Loops to Efficient Statistics:** Initially, the AI suggested looping a Vision-Language Model (VLM) through every single test image for text tagging. Recognizing this as inefficient and resource-heavy for our workflow, we modified the approach. We decided instead to use zero-cost automated image heuristics (RGB color channels, brightness quartiles, and resolution ratios via Pillow/NumPy) combined with ResNet-50 feature embeddings and UMAP latent space clustering.
+* **Pivoting from Slow Loops to Efficient Statistics:** Initially, we wanted to tag the dataset (team-human by hand, team-ai with ai) and see if there are tags that misclassify more often then others. Gemini suggested to use zero-cost automated image heuristics (RGB color channels, brightness quartiles, and resolution ratios via Pillow/NumPy) combined with ResNet-50 feature embeddings and UMAP latent space clustering instead. These were way easier to get and as promising.
 * **Iterative Code Refinement:** Code snippets for training, evaluation, and UMAP plotting were generated iteratively. For example, when default K-Means clustering failed to reveal error patterns, we prompted the AI to switch to UMAP dimensionality reduction with numbered error annotations.
 
 ## 3. Observed AI Failure Patterns & Limitations

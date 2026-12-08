@@ -74,6 +74,19 @@ The goal of this phase is to analyze how a **ResNet-50** model behaves when clas
 
 ## 🔎 Findings and Goals
 
+### Step 1
+**Goal:** Train model and save classification results.
+
+### Step 2
+**Goal:** Analyse different input properties to find out what makes the model fail. Furthermore map out the images using UMAP.
+
+**Key findings**
+
+There is no color channel that shows more influence on errors than the others. Low resolution ( < mean) pictures get misclassified twice as likely. Furthermore are most errors find in very dark or very bright pictures.
+
+UMAP shows 2 distinct cluster with a big gap as expected for out 2 class problem. There is a bridge region in the middle with some misclassifications that had low confidence score, which also makes sense. The other errors are quite scattedered over both clusters.
+
+### Step 3
 **Goal:** The interactive dashboard (`step3_dashboard.py`) moves beyond global accuracy and lets us inspect how ResNet-50 behaves across regions of its 2D UMAP feature manifold. It links a lasso-selectable scatter plot to an adaptive confusion matrix, regional error statistics, and uncertainty signals (softmax entropy, feature L2 norm).
 
 **Key findings (test set, N = 1184: 640 chihuahua, 544 muffin)**
