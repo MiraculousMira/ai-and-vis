@@ -4,22 +4,22 @@
         {
             "first_name": "Gerald",
             "last_name": "Mitterecker",
-            "workload": 4.5
+            "workload": 4.5 TODO
         },
         {
             "first_name": "Felix",
             "last_name": "Aschenbrenner",
-            "workload": 6.5
+            "workload": 6.5 TODO
         },
         {
             "first_name": "Dominik",
             "last_name": "Karasin",
-            "workload": 3
+            "workload": 3 TODO
         },
         {
             "first_name": "Michael",
             "last_name": "Schöpf",
-            "workload": 5.5
+            "workload": 5.5 TODO
         }
     ]
 } 
