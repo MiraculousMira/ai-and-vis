@@ -1,6 +1,6 @@
 """Step 6 - WHEN does borderline behaviour emerge?  Re-run the head-only fine-tune of step1_baseline_inference.py
 (Adam lr 1e-3, bs 32, 3 epochs, same transforms) but evaluate every N steps on the test set and log p(muffin).
-Needs the TRAIN folder:  TRAIN_ROOT=data/train python p2_06_training_dynamics.py
+Needs the TRAIN folder: defaults to <project root>/data/train; override with TRAIN_ROOT=/path/to/train
 Output: train_dynamics.csv (one row per checkpoint x test image), fig_training_dynamics.png
 Backbone is frozen in step1 (only fc is optimised) -> features are fixed; we cache them once, so this runs in ~minutes on CPU.
 """
@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 from common import *
 
-TRAIN = os.environ.get("TRAIN_ROOT", "data/train"); EVERY = int(os.environ.get("EVERY", 5)); EPOCHS = 3
+TRAIN = resolve_project_path(os.environ.get("TRAIN_ROOT", "data/train")); EVERY = int(os.environ.get("EVERY", 5)); EPOCHS = 3
 tr_tf = transforms.Compose([transforms.Resize(256), transforms.RandomResizedCrop(224), transforms.RandomHorizontalFlip(),
                             transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
 torch.manual_seed(0)

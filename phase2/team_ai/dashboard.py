@@ -186,4 +186,3 @@ with tab_ins:
     for f_, cap in [("fig_perturbations.png", "Counterfactual perturbations"), ("fig_expl_agreement.png", "Method agreement"),
                     ("fig_layerwise.png", "Layer-wise separability"), ("fig_training_dynamics.png", "Training dynamics")]:
         if os.path.exists(f"{OUT}/{f_}"): st.image(f"{OUT}/{f_}", caption=cap)
-    st.text_area("Your interpretation (write after checking the figures)", "", height=140)
