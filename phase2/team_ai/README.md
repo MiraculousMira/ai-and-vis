@@ -197,12 +197,3 @@ On Windows PowerShell set variables with `$env:DEVICE="cpu"` instead of `export`
 | UMAP warnings (`compatibility_layout`, `n_jobs`) | Harmless. |
 | `Passing palette without assigning hue` | Harmless seaborn deprecation warning. |
 | Step 4 very slow | Lower the number of images, `LIME_N` and `SHAP_EVALS`; use a GPU. |
-
-## 6. For the submission
-
-- Put the code, `README.md`, `explanations.md`, the **edited** `AI_RECORD_PHASE2_template.md` (rename it, fill in prompts, accepted/modified/rejected
-  suggestions and failures) and the figures in your public GitHub repository.
-- `step3_plots.py` from Phase I draws **synthetic** data, not model output. Fix it or do not present it.
-- The two pairs' LIME scripts from Phase I (`lime_batch.py`, `lime_check.py`) lack `model.eval()` and softmax and use a different
-  model (`finetune.py`); do not mix their results with this pipeline without fixing that.
-- Keep the AI record honest: it should include the failures that were found (see `explanations.md`, section 9).
