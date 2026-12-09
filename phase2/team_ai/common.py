@@ -6,12 +6,27 @@ One model, one preprocessing, used by every script:
 Class index: 0 = chihuahua, 1 = muffin.   p_muffin = softmax(logits)[:, 1].
 """
 import os
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
 from PIL import Image
 from torchvision import models, transforms
+
+# Resolve paths from this file, not from the caller's working directory.
+# common.py is phase2/team_ai/common.py, so three parents is the project root.
+SCRIPT_DIR = str(Path(__file__).resolve().parent)
+PROJECT_ROOT = str(Path(__file__).resolve().parents[2])
+
+
+def resolve_project_path(value, default_base=PROJECT_ROOT):
+    """Resolve absolute paths as-is; resolve relative paths from the project root."""
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = Path(default_base) / path
+    return str(path.resolve())
+
 
 # cuda (NVIDIA) -> mps (Apple Silicon) -> cpu.  Force with  DEVICE=cpu  if mps misbehaves.
 def _pick_device():
@@ -25,10 +40,10 @@ CLASSES = ["chihuahua", "muffin"]
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
 
 # Output locations (override with env vars if you like)
-MODEL_PATH = os.environ.get("MODEL_PATH", "model.pth")
-CSV_PATH = os.environ.get("EVAL_CSV", "model_eval_results.csv")
-DATA_ROOT = os.environ.get("DATA_ROOT", "data/test")     # folder with chihuahua/ and muffin/
-OUT = os.environ.get("P2_OUT", "phase2_out")
+MODEL_PATH = resolve_project_path(os.environ.get("MODEL_PATH", "model.pth"))
+CSV_PATH = resolve_project_path(os.environ.get("EVAL_CSV", "model_eval_results.csv"))
+DATA_ROOT = resolve_project_path(os.environ.get("DATA_ROOT", "data/test"))
+OUT = resolve_project_path(os.environ.get("P2_OUT", os.path.join(SCRIPT_DIR, "phase2_out")))
 os.makedirs(OUT, exist_ok=True)
 
 # Borderline band on p(muffin). Everything outside it is "confident".

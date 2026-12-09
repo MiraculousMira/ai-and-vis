@@ -30,44 +30,70 @@ All outputs are written to `phase2_out/`
 
 ## 2. What you need beforehand
 
-Place these in the **same folder you run the commands from** (the "repo root"):
+The project root is the directory containing `data/`, `model.pth`, and `model_eval_results.csv`:
 
 ```
-<repo root>/
+<project root>/
 ├── model.pth                    # trained weights
 ├── model_eval_results.csv     
 ├── data/
-│   └── test/
+│   ├── test/
+│   │   ├── chihuahua/*.jpg
+│   │   └── muffin/*.jpg
+│   └── train/                   # optional, used only by step 6
 │       ├── chihuahua/*.jpg
 │       └── muffin/*.jpg
-│   └── train/ ...               # only needed for the optional step 6
-└── (all files of this folder: common.py, p2_0*.py, dashboard.py)
+├── download_dataset.py
+└── phase2/
+    └── team_ai/
+        ├── common.py
+        ├── p2_01_precompute.py
+        ├── p2_02_probability_analysis.py
+        ├── p2_03_perturbations.py
+        ├── p2_04_explanations.py
+        ├── p2_05_representation.py
+        ├── p2_06_training_dynamics.py
+        └── dashboard.py
 ```
 
 The test data comes from `download_dataset.py` (Kaggle: *muffin-vs-chihuahua-image-classification*).
-The CSV contains Windows-style paths; `common.py` rewrites them to `data/test/<class>/<file>` automatically.
-If your images are elsewhere, set `DATA_ROOT=/path/to/data/test`.
+
+All scripts resolve their paths from `phase2/team_ai/common.py`, so they do not depend on the terminal's working directory:
+
+- Model: `<project root>/model.pth`
+- Phase I CSV: `<project root>/model_eval_results.csv`
+- Test images: `<project root>/data/test/`
+- Training images: `<project root>/data/train/`
+- Outputs: `<project root>/phase2/team_ai/phase2_out/`
+
+The CSV contains Windows-style paths; `common.py` rewrites them to `<project root>/data/test/<class>/<file>` automatically.
+To use a different test directory, set `DATA_ROOT=/absolute/path/to/test`.
 
 ## 3. Step-by-step guide
+
+Run the commands from the project root or from `phase2/team_ai/`. The examples below use the team-AI directory.
 
 ### Step 0: Environment (once)
 
 **macOS / Linux**
 
 ```bash
-cd <repo root>
+cd <project root>
 python3 -m venv .venv
 source .venv/bin/activate
 pip install torch torchvision umap-learn pyarrow lime shap opencv-python \
             streamlit plotly scikit-learn scikit-image seaborn scipy tqdm pandas matplotlib
+cd phase2/team_ai
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
+cd <project root>
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install torch torchvision umap-learn pyarrow lime shap opencv-python streamlit plotly scikit-learn scikit-image seaborn scipy tqdm pandas matplotlib
+cd phase2\team_ai
 ```
 
 `opencv-python` is required by SHAP's image masker. Without it step 4 fails with `No module named 'cv2'`.
@@ -99,7 +125,11 @@ If agreement is clearly below ~0.99, the wrong weights or preprocessing are in u
 A confidence difference of a few hundredths can come from running on a different device than the one used for the
 CSV; re-run with `DEVICE=cpu` to check, and use the CPU run for the numbers you present.
 
-Output: `phase2_out/per_image.parquet`, `emb_penultimate.npy`, `emb_layers.npz`.
+Outputs:
+
+- `<project root>/phase2/team_ai/phase2_out/per_image.parquet`
+- `<project root>/phase2/team_ai/phase2_out/emb_penultimate.npy`
+- `<project root>/phase2/team_ai/phase2_out/emb_layers.npz`
 
 ### Step 2: Probability analysis (seconds)
 
@@ -107,8 +137,14 @@ Output: `phase2_out/per_image.parquet`, `emb_penultimate.npy`, `emb_layers.npz`.
 python p2_02_probability_analysis.py
 ```
 
-Output: `fig_prob_distribution.png`, `fig_source_breakdown.png`, `fig_metadata_vs_prob.png`, `fig_lowres_gallery.png`,
-`fig_most_borderline.png`, `prob_summary.txt` (the numbers to quote in your slides).
+Outputs are in `<project root>/phase2/team_ai/phase2_out/`:
+
+- `fig_prob_distribution.png`
+- `fig_source_breakdown.png`
+- `fig_metadata_vs_prob.png`
+- `fig_lowres_gallery.png`
+- `fig_most_borderline.png`
+- `prob_summary.txt`
 
 ### Step 3: Perturbations (≈ 1 min)
 
@@ -117,7 +153,7 @@ python p2_03_perturbations.py          # all 1184 images
 python p2_03_perturbations.py 10       # quick test: 10 images per group
 ```
 
-Output: `pert_results.csv`, `fig_perturbations.png`; mean change and flip rates are printed.
+Outputs are `pert_results.csv` and `fig_perturbations.png` in `phase2/team_ai/phase2_out/`. Mean changes and flip rates are printed.
 
 ### Step 4: Explanations (slow: LIME and SHAP)
 
@@ -126,9 +162,13 @@ python p2_04_explanations.py 4         # 4 images per group = 12 images, ≈ 1.5
 python p2_04_explanations.py 10        # better for the presentation (≈ 5 min)
 ```
 
-Cost is roughly (number of images) × (LIME + SHAP time). Raise quality with
-`LIME_N=1000 SHAP_EVALS=1000 python p2_04_explanations.py 10`.
-Output: `expl_maps.npz` (used by the dashboard), `expl_metrics.csv`, `fig_expl_agreement.png`, `fig_expl_examples.png`.
+Cost is roughly (number of images) × (LIME + SHAP time). Raise quality with:
+
+```bash
+LIME_N=1000 SHAP_EVALS=1000 python p2_04_explanations.py 10
+```
+
+Outputs are in `phase2/team_ai/phase2_out/`: `expl_maps.npz`, `expl_metrics.csv`, `fig_expl_agreement.png`, and `fig_expl_examples.png`.
 
 ### Step 5: Representation analysis (seconds)
 
@@ -136,18 +176,25 @@ Output: `expl_maps.npz` (used by the dashboard), `expl_metrics.csv`, `fig_expl_a
 python p2_05_representation.py
 ```
 
-Output: `fig_layerwise.png`, `fig_knn_purity.png`, `repr_summary.txt`.
+Outputs are `fig_layerwise.png`, `fig_knn_purity.png`, and `repr_summary.txt` in `phase2/team_ai/phase2_out/`.
 
 ### Step 6 (optional): Training dynamics
 
+No `TRAIN_ROOT` override is needed when the training images are at `<project root>/data/train/`:
+
 ```bash
-TRAIN_ROOT=data/train python p2_06_training_dynamics.py
+python p2_06_training_dynamics.py
 ```
 
-Re-trains the head with the same settings as `step1_baseline_inference.py` and records p(muffin) of every test image
-every few steps (`EVERY=5` by default). Output: `train_dynamics.csv`, `fig_training_dynamics.png`.
-It will not reproduce `model.pth` exactly (random initialisation and augmentation differ) but shows *when* borderline
-behaviour emerges.
+To override the training directory:
+
+```bash
+TRAIN_ROOT=/absolute/path/to/train python p2_06_training_dynamics.py
+```
+
+Re-trains the head with the same settings as `phase1/team-ai/step1_baseline_inference.py` and records p(muffin) for every test image
+every few steps (`EVERY=5` by default). Outputs are `train_dynamics.csv` and `fig_training_dynamics.png` in `phase2/team_ai/phase2_out/`.
+It will not reproduce `<project root>/model.pth` exactly (random initialisation and augmentation differ), but shows *when* borderline behaviour emerges.
 
 ### Step 7: Dashboard
 
@@ -155,11 +202,12 @@ behaviour emerges.
 python -m streamlit run dashboard.py
 ```
 
-Opens at http://localhost:8501. Use `python -m streamlit` (not just `streamlit`) so the Streamlit of your virtual
-environment is used. Stop with `Ctrl+C`. Run steps 1 (required) and 4 (optional, for the heatmaps) first.
-The dashboard is explained tab by tab in `explanations.md`.
+Opens at http://localhost:8501. Use `python -m streamlit` rather than a standalone `streamlit` command so the virtual environment's package is used.
+Run steps 1 (required) and 4 (optional, for heatmaps) first. Stop with `Ctrl+C`. The dashboard is explained tab by tab in `explanations.md`.
 
 ### Run everything in one go
+
+From `phase2/team_ai/`:
 
 ```bash
 export PYTORCH_ENABLE_MPS_FALLBACK=1      # Mac only
@@ -179,5 +227,7 @@ python p2_01_precompute.py && python p2_02_probability_analysis.py && python p2_
 | `DEVICE` | auto | `cuda`, `mps` or `cpu` |
 | `LIME_N`, `SHAP_EVALS` | 600, 500 | samples / evaluations per explained image |
 | `EVERY` | 5 | checkpoint interval (steps) in step 6 |
+
+Relative environment-variable values are resolved from the project root. Absolute values are used unchanged.
 
 On Windows PowerShell set variables with `$env:DEVICE="cpu"` instead of `export`.
