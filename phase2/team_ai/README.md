@@ -16,7 +16,7 @@ See `explanations.md` for the reasoning, every metric and every figure. This fil
 
 | File | Purpose |
 |---|---|
-| `common.py` | Shared code: model loading, preprocessing, device choice, groups. Every script imports it. |
+| `common.py` | Shared code: model loading, preprocessing, device choice |
 | `p2_01_precompute.py` | Runs the model once on all test images; saves probabilities, metadata, embeddings, UMAP, kNN. |
 | `p2_02_probability_analysis.py` | Probability distributions, borderline band, breakdown by source id and metadata, galleries. |
 | `p2_03_perturbations.py` | Counterfactual tests: grayscale, blur, patch shuffle, downscale, brightness. |
@@ -24,10 +24,9 @@ See `explanations.md` for the reasoning, every metric and every figure. This fil
 | `p2_05_representation.py` | Layer-wise class separation, kNN purity, class-axis geometry. |
 | `p2_06_training_dynamics.py` | *Optional.* Re-trains the head and tracks borderline images over training steps. |
 | `dashboard.py` | Interactive Streamlit dashboard. |
-| `AI_RECORD_PHASE2_template.md` | Template for the required AI-interaction record (edit it!). |
 | `explanations.md` | Detailed explanation of methods, metrics, figures, findings and caveats. |
 
-All outputs are written to `phase2_out/` (change with `P2_OUT`).
+All outputs are written to `phase2_out/` 
 
 ## 2. What you need beforehand
 
@@ -36,7 +35,7 @@ Place these in the **same folder you run the commands from** (the "repo root"):
 ```
 <repo root>/
 ├── model.pth                    # trained weights
-├── model_eval_results.csv       # Phase I predictions (used as a consistency check)
+├── model_eval_results.csv     
 ├── data/
 │   └── test/
 │       ├── chihuahua/*.jpg
@@ -173,7 +172,7 @@ python p2_01_precompute.py && python p2_02_probability_analysis.py && python p2_
 | Variable | Default | Meaning |
 |---|---|---|
 | `MODEL_PATH` | `model.pth` | weights file |
-| `EVAL_CSV` | `model_eval_results.csv` | Phase I predictions |
+| `EVAL_CSV` | `model_eval_results.csv` | Phase II human predictions |
 | `DATA_ROOT` | `data/test` | folder containing `chihuahua/` and `muffin/` |
 | `TRAIN_ROOT` | `data/train` | training images (step 6 only) |
 | `P2_OUT` | `phase2_out` | output folder |
@@ -182,18 +181,3 @@ python p2_01_precompute.py && python p2_02_probability_analysis.py && python p2_
 | `EVERY` | 5 | checkpoint interval (steps) in step 6 |
 
 On Windows PowerShell set variables with `$env:DEVICE="cpu"` instead of `export`.
-
-## 5. Troubleshooting
-
-| Symptom | Cause / fix |
-|---|---|
-| `zsh: bad pattern: #` | You pasted a line with an inline `# comment` into zsh. Omit the comment part, or run `setopt interactive_comments`. |
-| `No module named 'cv2'` | `pip install opencv-python` (needed by SHAP). |
-| `ModuleNotFoundError: streamlit.cli` | A different, old Streamlit (e.g. from conda *base*) was started. Use `python -m streamlit run dashboard.py` inside the venv. |
-| `FileNotFoundError` for an image | `DATA_ROOT` is wrong, or the images were not downloaded (`python download_dataset.py`). |
-| Agreement with CSV is low | Wrong `MODEL_PATH`, or preprocessing changed. The model must be the one from `step1_baseline_inference.py`. |
-| Strange numbers / NaN on Mac | Run the step with `DEVICE=cpu`. |
-| Dashboard shows "not precomputed" for heatmaps | Only the sampled images of step 4 have Grad-CAM/LIME/SHAP. Increase the number given to step 4. |
-| UMAP warnings (`compatibility_layout`, `n_jobs`) | Harmless. |
-| `Passing palette without assigning hue` | Harmless seaborn deprecation warning. |
-| Step 4 very slow | Lower the number of images, `LIME_N` and `SHAP_EVALS`; use a GPU. |
