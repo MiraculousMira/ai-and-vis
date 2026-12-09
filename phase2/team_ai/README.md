@@ -26,7 +26,7 @@ See `explanations.md` for the reasoning, every metric and every figure. This fil
 | `dashboard.py` | Interactive Streamlit dashboard. |
 | `explanations.md` | Detailed explanation of methods, metrics, figures, findings and caveats. |
 
-All outputs are written to `phase2_out/` 
+All generated outputs are written to `<project root>/phase2/team_ai/phase2_out/` by default. Set `P2_OUT` to override this location.
 
 ## 2. What you need beforehand
 
@@ -219,11 +219,11 @@ python p2_01_precompute.py && python p2_02_probability_analysis.py && python p2_
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MODEL_PATH` | `model.pth` | weights file |
-| `EVAL_CSV` | `model_eval_results.csv` | Phase II human predictions |
-| `DATA_ROOT` | `data/test` | folder containing `chihuahua/` and `muffin/` |
-| `TRAIN_ROOT` | `data/train` | training images (step 6 only) |
-| `P2_OUT` | `phase2_out` | output folder |
+| `MODEL_PATH` | `<project root>/model.pth` | weights file |
+| `EVAL_CSV` | `<project root>/model_eval_results.csv` | Phase I predictions used as a consistency check |
+| `DATA_ROOT` | `<project root>/data/test` | folder containing `chihuahua/` and `muffin/` |
+| `TRAIN_ROOT` | `<project root>/data/train` | training images (step 6 only) |
+| `P2_OUT` | `<project root>/phase2/team_ai/phase2_out` | output folder |
 | `DEVICE` | auto | `cuda`, `mps` or `cpu` |
 | `LIME_N`, `SHAP_EVALS` | 600, 500 | samples / evaluations per explained image |
 | `EVERY` | 5 | checkpoint interval (steps) in step 6 |
